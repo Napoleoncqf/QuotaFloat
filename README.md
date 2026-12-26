@@ -1,0 +1,61 @@
+# QuotaFloat · 额度悬浮窗
+
+在 Windows 桌面查看多个 AI 编程工具的剩余额度和重置时间。基于 C# 和 Windows Forms，独立运行，无需启动 Orca。
+
+![收起时显示各账户的剩余额度](docs/compact.png)
+
+![展开后显示账户、剩余比例与重置倒计时](docs/open.png)
+
+以上预览使用模拟数据。
+
+## 快速开始
+
+使用 Windows 11 x64、.NET Framework 4.8 系列和 PowerShell 7。不需要单独安装 .NET SDK。Cursor 登录窗口还需要 Microsoft Edge WebView2 Runtime。
+
+在对应的 CLI 中登录想查看的账户，然后在 PowerShell 中运行以下命令。也可以下载源码 ZIP，解压后在项目目录执行最后两行。
+
+```powershell
+git.exe clone https://github.com/Napoleoncqf/QuotaFloat.git
+Set-Location QuotaFloat
+./build.ps1
+Start-Process ./bin/QuotaFloat.exe
+```
+
+首次构建从 NuGet 获取固定版本的 Microsoft.Web.WebView2 并核对 SHA-256。请保留 `bin` 中的运行库与许可文件。再次构建前，先从托盘退出运行中的悬浮窗。
+
+## 使用
+
+双击 `bin\QuotaFloat.exe` 即可再次启动。第一次启动在主屏右下角，默认置顶，每 5 分钟查询一次。
+
+- 拖动悬浮条移动，单击展开。收起时优先显示已取得读数的账户。
+- 展开后单击账户查看各周期剩余比例和本地重置时间。表头从左到右可以刷新、切换置顶、收起。
+- 默认显示可用周期中剩余比例最低的一项。剩余不超过 20% 时标红。刷新失败时旧读数变灰，收起时用橙点标记，悬停可看错误和上次成功的时间。
+- 右键可选账户、刷新间隔、开机启动、隐藏或退出。单击托盘图标可重新显示。再次启动只唤起已有窗口。
+
+## 数据来源
+
+| 账户 | 查询方式 | 需要登录时 |
+|---|---|---|
+| MiniMax | 国内 MiniMax Code 的 Token Plan 额度，按 5 小时和每周计算 | 在 mcode 登录 |
+| Antigravity | 本机 agy 的 usage --json，选取 Gemini Models | 在 agy 登录 |
+| Kimi | Kimi Code 的 usages，包含 5 小时、月度总量和月度代码等已提供的窗口 | 在 Kimi Code 登录 |
+| Codex | 本机 codex app-server 的 account/rateLimits/read | 在 Codex 中用 ChatGPT 登录 |
+| Cursor | 点「连接账户」后使用独立的 WebView2 登录 Cursor 官网。连接成功后每 30 分钟查一次，手动刷新不受此间隔限制 | 需单独登录，未连接时不启动 WebView2 |
+| Claude | Claude Code OAuth 的 5 小时和每周用量 | 在 Claude Code 中重新登录 |
+
+MiniMax、Kimi、Claude 直接使用当前 Windows 用户对应 CLI 的本地登录状态，请求各自固定的 HTTPS 额度接口。不会将账户令牌写进配置或日志。Kimi 和 MiniMax 的短期令牌到期后，若本机已有 `~/.local/share/ai-team/venv` 和 `~/.agents/skills/ai-team/scripts/quota.py`，按需调用其单项状态检查，让对应 CLI 处理登录续期。不会派发模型任务。CLI 可能会更新自身的登录状态和缓存。
+
+显示偏好在 `%LOCALAPPDATA%\QuotaFloat\display.json`。Cursor 的独立网页登录资料由 WebView2 保存在同目录的 CursorWeb。右键停止自动查询只停用轮询，保留网页登录资料。开机启动默认关闭，启用时仅写入当前用户的 Run 项。
+
+开发时已实测 MiniMax、Antigravity、Kimi 和 Codex 的额度查询。Cursor 和 Claude 的已登录查询尚未完成实测。各服务的接口和本地登录格式可能随客户端版本变化。
+
+## 验证
+
+以下测试使用模拟数据，预览图写入 `.agent/work/QF01/demo/`。
+
+```powershell
+./build.ps1 -Test
+./bin/Check.exe demo
+```
+
+`./bin/Check.exe live` 访问真实额度服务并渲染测试图，要求 MiniMax、Antigravity、Kimi 和 Codex 均可查询。`./bin/Check.exe renew` 依赖上文提到的可选 ai-team 环境，单独验证两个 CLI 的内置状态命令。`./bin/Check.exe cursor` 只适合尚未建立 CursorWeb 资料的环境，用于验证未登录分支。启动正式程序、保持默认六项且收起后，可运行 `./tests/Window.ps1 -Refresh` 检查实际窗口的展开、刷新、明细和收起。过程图位于 `.agent/work/QF01/`，可能含有真实额度，请勿公开。

@@ -1,0 +1,7 @@
+/.agent/
+/bin/
+/evidence/
+/.vs/
+*.user
+.env
+.env.*

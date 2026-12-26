@@ -1,8 +1,38 @@
 # QuotaFloat · 额度悬浮窗
 
-在 Windows 桌面查看多个 AI 编程工具的剩余额度和重置时间。基于 C# 和 Windows Forms，独立运行，无需启动 Orca。
+在 macOS 和 Windows 桌面查看多个 AI 编程工具的剩余额度和重置时间。两个版本都独立运行，无需启动 Orca。
 
-**[下载 Windows x64 便携版](https://github.com/Napoleoncqf/QuotaFloat/releases/latest/download/QuotaFloat-windows-x64.zip)** · [版本说明与 SHA-256 校验值](https://github.com/Napoleoncqf/QuotaFloat/releases/latest)
+| 平台 | 下载 | 运行环境 |
+|---|---|---|
+| Mac | **[macOS 通用版](https://github.com/Napoleoncqf/QuotaFloat/releases/latest/download/QuotaFloat-macOS-universal.zip)** | macOS 13 及以上，Apple 芯片和 Intel |
+| Windows | **[Windows x64 便携版](https://github.com/Napoleoncqf/QuotaFloat/releases/latest/download/QuotaFloat-windows-x64.zip)** | Windows 11 x64，.NET Framework 4.8 系列 |
+
+[发布说明和 SHA-256 校验值](https://github.com/Napoleoncqf/QuotaFloat/releases/latest)
+
+## Mac
+
+![Mac 悬浮条，使用模拟额度](docs/mac-compact.png)
+
+![Mac 面板和 Kimi 周期明细，使用模拟额度](docs/mac-details.png)
+
+1. 解压下载的 ZIP，将 `QuotaFloat.app` 拖到「应用程序」并打开。应用在菜单栏运行，不占用程序坞。
+2. 点击屏幕右下角的悬浮条展开，点击账户查看各周期额度和重置时间。拖动左侧四个点可以移动窗口。
+3. 点击面板的「设置」或菜单栏仪表图标，可切换置顶、选择账户、调整刷新间隔、开启登录启动或退出。
+
+此版本未经 Apple 公证，首次打开时 macOS 可能阻止运行。请核对下载来源及校验值，参阅 [Apple 的安全说明](https://support.apple.com/zh-cn/102445)。
+
+### Mac 账户与隐私
+
+- 在对应客户端登录。Codex 使用本机 CLI 或「应用程序」目录里的 Codex，Antigravity 使用 `agy usage --json`。支持 Homebrew 默认路径、`~/.local/bin`、`~/.gemini/bin` 等常用目录。
+- MiniMax 国内版、Kimi 和 Claude 读取本机 CLI 登录状态，向对应服务的 HTTPS 额度接口查询。MiniMax 和 Claude 使用钥匙串时，需点击对应账户发起授权。短期令牌过期后，请在相应 CLI 中刷新登录。
+- Cursor 使用独立的 WebKit 登录窗口，点「连接账户」后启用。菜单中的停止查询会关闭自动刷新，保留网页登录状态。
+- 偏好存放在当前用户的 UserDefaults 中。悬浮窗不保存令牌副本或额度历史。Mac 构建测试使用模拟数据，未在真实账户上验证。
+
+### 从源码构建 Mac 版
+
+安装 Xcode 命令行工具后，在仓库根目录运行 `bash macos/build.sh --test`。输出为 `dist/QuotaFloat-macOS-universal.zip` 和对应的校验文件。测试包含六项额度解析、两种 CLI 模拟交互与原生界面渲染。
+
+## Windows
 
 ![收起时显示各账户的剩余额度](docs/compact.png)
 
@@ -10,7 +40,7 @@
 
 以上预览使用模拟数据。
 
-## 快速开始
+### 快速开始
 
 1. 下载上方的 ZIP，在 Windows 11 x64 上将它完整解压到固定文件夹。
 2. 双击 `QuotaFloat.exe`，保留同目录的 DLL 文件。无需安装 Orca、PowerShell 7 或 .NET SDK。
@@ -18,7 +48,7 @@
 
 运行需要 .NET Framework 4.8 系列。连接 Cursor 还需要 Microsoft Edge WebView2 Runtime。便携版未做代码签名，下载后可用 `Get-FileHash .\QuotaFloat-windows-x64.zip -Algorithm SHA256` 与发布页的校验值核对。
 
-## 从源码构建
+### 从源码构建
 
 开发者可使用 PowerShell 7 在项目目录构建。打包时运行 `./package.ps1`，输出位于 `dist/`。
 
@@ -31,7 +61,7 @@ Start-Process ./bin/QuotaFloat.exe
 
 首次构建从 NuGet 获取固定版本的 Microsoft.Web.WebView2 并核对 SHA-256。请保留 `bin` 中的运行库与许可文件。再次构建前，先从托盘退出运行中的悬浮窗。
 
-## 使用
+### 使用
 
 第一次启动在主屏右下角，默认置顶，每 5 分钟查询一次。
 
@@ -40,7 +70,7 @@ Start-Process ./bin/QuotaFloat.exe
 - 默认显示可用周期中剩余比例最低的一项。剩余不超过 20% 时标红。刷新失败时旧读数变灰，收起时用橙点标记，悬停可看错误和上次成功的时间。
 - 右键可选账户、刷新间隔、开机启动、隐藏或退出。单击托盘图标可重新显示。再次启动只唤起已有窗口。
 
-## 数据来源
+### 数据来源
 
 | 账户 | 查询方式 | 需要登录时 |
 |---|---|---|
@@ -57,7 +87,7 @@ MiniMax、Kimi、Claude 直接使用当前 Windows 用户对应 CLI 的本地登
 
 开发时已实测 MiniMax、Antigravity、Kimi 和 Codex 的额度查询。Cursor 和 Claude 的已登录查询尚未完成实测。各服务的接口和本地登录格式可能随客户端版本变化。
 
-## 验证
+### 验证
 
 以下测试使用模拟数据，预览图写入 `.agent/work/QF01/demo/`。
 

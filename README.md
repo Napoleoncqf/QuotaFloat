@@ -24,9 +24,11 @@
 ### Mac 账户与隐私
 
 - 在对应客户端登录。Codex 使用本机 CLI 或「应用程序」目录里的 Codex，Antigravity 使用 `agy usage --json`。支持 Homebrew 默认路径、`~/.local/bin`、`~/.gemini/bin` 等常用目录。
-- MiniMax 国内版、Kimi 和 Claude 读取本机 CLI 登录状态，向对应服务的 HTTPS 额度接口查询。MiniMax 和 Claude 使用钥匙串时，需点击对应账户发起授权。短期令牌过期后，请在相应 CLI 中刷新登录。
+- MiniMax 国内版、Kimi 和 Claude 读取本机 CLI 登录状态，向对应服务的 HTTPS 额度接口查询。MiniMax 和 Claude 使用钥匙串时，需点击对应账户发起授权。
+- **Kimi Code 自动续期**。v1.1.1 起，当 `~/.kimi-code` 中的短期令牌已过期或额度接口返回 401 时，优先复用客户端刚更新的登录状态。若仍需续期，调用本机现有的 ai-team 单项额度检查，由 Kimi Code 的 `/usage` 处理续期，再读回新状态并请求额度。每轮最多尝试一次。403、限流和网络错误不会触发续期。
+- 续期需要 `~/.local/share/ai-team/venv/bin/python3`、`~/.agents/skills/ai-team/scripts/quota.py` 和已配置的 Kimi Code CLI。安装包不附带这些工具。缺少工具或仍在使用旧版 `~/.kimi` 时，可在 Kimi Code 里执行 `/usage` 再点刷新。如果客户端也提示登录，请在客户端重新授权。
 - Cursor 使用独立的 WebKit 登录窗口，点「连接账户」后启用。菜单中的停止查询会关闭自动刷新，保留网页登录状态。
-- 偏好存放在当前用户的 UserDefaults 中。悬浮窗不保存令牌副本或额度历史。Mac 构建测试使用模拟数据，未在真实账户上验证。
+- 偏好存放在当前用户的 UserDefaults 中。悬浮窗不保存令牌副本或额度历史。GitHub 构建测试只使用模拟数据。另已在 Mac 实机验证 MiniMax、Antigravity、Kimi Code 和 Codex 的额度查询。Cursor 和 Claude 尚未验证登录后的读数。
 
 ### 从源码构建 Mac 版
 

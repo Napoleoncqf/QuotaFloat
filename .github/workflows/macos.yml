@@ -7,13 +7,16 @@ permissions:
   contents: read
 jobs:
   build:
-    runs-on: macos-15
+    runs-on: macos-26
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v5
         with:
           persist-credentials: false
-      - run: bash macos/build.sh --test
+      - name: Build Universal 2 and run offline checks on Apple silicon
+        run: |
+          test "$(uname -m)" = arm64
+          bash macos/build.sh --test
       - uses: actions/upload-artifact@v4
         with:
           name: macOS-universal

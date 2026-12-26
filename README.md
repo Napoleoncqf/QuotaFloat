@@ -2,6 +2,8 @@
 
 在 Windows 桌面查看多个 AI 编程工具的剩余额度和重置时间。基于 C# 和 Windows Forms，独立运行，无需启动 Orca。
 
+**[下载 Windows x64 便携版](https://github.com/Napoleoncqf/QuotaFloat/releases/latest/download/QuotaFloat-windows-x64.zip)** · [版本说明与 SHA-256 校验值](https://github.com/Napoleoncqf/QuotaFloat/releases/latest)
+
 ![收起时显示各账户的剩余额度](docs/compact.png)
 
 ![展开后显示账户、剩余比例与重置倒计时](docs/open.png)
@@ -10,9 +12,15 @@
 
 ## 快速开始
 
-使用 Windows 11 x64、.NET Framework 4.8 系列和 PowerShell 7。不需要单独安装 .NET SDK。Cursor 登录窗口还需要 Microsoft Edge WebView2 Runtime。
+1. 下载上方的 ZIP，在 Windows 11 x64 上将它完整解压到固定文件夹。
+2. 双击 `QuotaFloat.exe`，保留同目录的 DLL 文件。无需安装 Orca、PowerShell 7 或 .NET SDK。
+3. 在对应的 CLI 中登录需要查看的账户。Cursor 可在悬浮窗中点「连接账户」。右键「显示账户」可隐藏不用的服务。
 
-在对应的 CLI 中登录想查看的账户，然后在 PowerShell 中运行以下命令。也可以下载源码 ZIP，解压后在项目目录执行最后两行。
+运行需要 .NET Framework 4.8 系列。连接 Cursor 还需要 Microsoft Edge WebView2 Runtime。便携版未做代码签名，下载后可用 `Get-FileHash .\QuotaFloat-windows-x64.zip -Algorithm SHA256` 与发布页的校验值核对。
+
+## 从源码构建
+
+开发者可使用 PowerShell 7 在项目目录构建。打包时运行 `./package.ps1`，输出位于 `dist/`。
 
 ```powershell
 git.exe clone https://github.com/Napoleoncqf/QuotaFloat.git
@@ -25,7 +33,7 @@ Start-Process ./bin/QuotaFloat.exe
 
 ## 使用
 
-双击 `bin\QuotaFloat.exe` 即可再次启动。第一次启动在主屏右下角，默认置顶，每 5 分钟查询一次。
+第一次启动在主屏右下角，默认置顶，每 5 分钟查询一次。
 
 - 拖动悬浮条移动，单击展开。收起时优先显示已取得读数的账户。
 - 展开后单击账户查看各周期剩余比例和本地重置时间。表头从左到右可以刷新、切换置顶、收起。

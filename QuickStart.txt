@@ -1,0 +1,17 @@
+QuotaFloat · Windows x64 额度悬浮窗
+https://github.com/Napoleoncqf/QuotaFloat
+
+1. 将 ZIP 完整解压到固定文件夹，保留同目录的三个 DLL。
+2. 双击 QuotaFloat.exe，在主屏右下角找到悬浮条。
+3. 单击展开，点击某个账户可查看各周期额度。拖动可移动，右键可设置开机启动、刷新间隔和显示账户。
+4. 升级前从托盘退出程序，再将新版本完整解压到原目录。
+
+适用于 Windows 11 x64，需要 .NET Framework 4.8 系列。无需安装 Orca。
+MiniMax、Antigravity、Kimi、Codex、Claude 使用各自 CLI 的本机登录状态。
+请先在需要的 CLI 中登录。遇到登录过期，请在相应 CLI 中重新登录后刷新。
+Cursor 需要 Microsoft Edge WebView2 Runtime，点击「连接账户」后在网页中单独登录。
+程序会向对应服务请求额度。默认每 5 分钟刷新，已连接的 Cursor 每 30 分钟刷新。
+
+显示偏好和 Cursor 独立浏览器资料保存在 %LOCALAPPDATA%\QuotaFloat。
+卸载前请取消开机启动，从托盘退出程序，再删除解压目录。
+LICENSE.txt 和 NOTICE.txt 为随附 WebView2 组件的许可与声明。

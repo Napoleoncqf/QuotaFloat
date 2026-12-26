@@ -1,5 +1,6 @@
 /.agent/
 /bin/
+/dist/
 /evidence/
 /.vs/
 *.user

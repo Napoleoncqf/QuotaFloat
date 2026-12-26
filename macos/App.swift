@@ -87,6 +87,24 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
         status.menu = dropdown
         resize()
         panel.orderFrontRegardless()
+        if CommandLine.arguments.contains("--smoke") {
+            DispatchQueue.main.async {
+                precondition(self.panel.isVisible && self.status.button?.image != nil)
+                let before = self.panel.frame
+                self.model.toggle()
+                precondition(before.height != self.panel.frame.height)
+                self.model.toggle()
+                precondition(before.size == self.panel.frame.size)
+                precondition(self.menu().items.count >= 8)
+                self.toggleVisibility()
+                precondition(!self.panel.isVisible)
+                self.toggleVisibility()
+                precondition(self.panel.isVisible)
+                print("Window, status menu, expand, collapse and visibility passed")
+                NSApp.terminate(nil)
+            }
+            return
+        }
         model.refresh()
         timer = Timer.scheduledTimer(withTimeInterval:15,repeats:true) { [weak self] _ in
             Task { @MainActor in self?.model.refresh(force:false) }

@@ -17,7 +17,7 @@ for arch in arm64 x86_64; do
 done
 binary="$app/Contents/MacOS/QuotaFloat"
 xcrun lipo -create "$work/arm64" "$work/x86_64" -output "$binary"
-xcrun lipo -verify_arch arm64 x86_64 "$binary"
+xcrun lipo "$binary" -verify_arch arm64 x86_64
 file "$binary"
 
 if [[ ${1:-} == --test ]]; then
@@ -34,4 +34,7 @@ shasum -a 256 "$archive" > "$archive.sha256"
 ditto -x -k "$archive" "$work/verify"
 test -x "$work/verify/QuotaFloat.app/Contents/MacOS/QuotaFloat"
 cmp "$binary" "$work/verify/QuotaFloat.app/Contents/MacOS/QuotaFloat"
+if [[ ${1:-} == --test ]]; then
+  "$work/verify/QuotaFloat.app/Contents/MacOS/QuotaFloat" --smoke
+fi
 cat "$archive.sha256"

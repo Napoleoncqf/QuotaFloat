@@ -1,5 +1,6 @@
 import Foundation
 import Security
+import LocalAuthentication
 import CryptoKit
 
 private final class NoRedirects: NSObject, URLSessionTaskDelegate {
@@ -59,7 +60,11 @@ enum Clients {
                 kSecMatchLimit as String: kSecMatchLimitOne
             ]
             if let account { query[kSecAttrAccount as String] = account }
-            if !interactive { query[kSecUseAuthenticationUI as String] = kSecUseAuthenticationUIFail }
+            if !interactive {
+                let context = LAContext()
+                context.interactionNotAllowed = true
+                query[kSecUseAuthenticationContext as String] = context
+            }
             var item: CFTypeRef?
             let status = SecItemCopyMatching(query as CFDictionary, &item)
             guard status == errSecSuccess, let data = item as? Data else {

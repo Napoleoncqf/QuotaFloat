@@ -38,4 +38,5 @@ jobs:
           shasum -a 256 -c QuotaFloat-macOS-universal.zip.sha256
           ditto -x -k QuotaFloat-macOS-universal.zip .
           ./QuotaFloat.app/Contents/MacOS/QuotaFloat --preview
+          ./QuotaFloat.app/Contents/MacOS/QuotaFloat --smoke
           test -s panel.png

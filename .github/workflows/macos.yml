@@ -1,0 +1,41 @@
+name: QuotaFloat macOS
+on:
+  workflow_dispatch:
+  push:
+    paths: ['macos/**', '.github/workflows/macos.yml']
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - run: bash macos/build.sh --test
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macOS-universal
+          path: dist/QuotaFloat-macOS-universal.zip*
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macOS-previews
+          path: dist/preview/*.png
+          if-no-files-found: error
+  intel:
+    needs: build
+    runs-on: macos-15-intel
+    timeout-minutes: 8
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: macOS-universal
+      - name: Launch packaged Intel app with offline sample data
+        run: |
+          test "$(uname -m)" = x86_64
+          shasum -a 256 -c QuotaFloat-macOS-universal.zip.sha256
+          ditto -x -k QuotaFloat-macOS-universal.zip .
+          ./QuotaFloat.app/Contents/MacOS/QuotaFloat --preview
+          test -s panel.png

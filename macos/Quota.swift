@@ -12,6 +12,7 @@ enum Issue: String, Error {
     case missing = "未登录", expired = "需要重新登录", connect = "连接账户", keychain = "授权钥匙串"
     case cli = "未找到 CLI", command = "请检查 CLI 登录", network = "连接失败", timeout = "查询超时"
     case invalid = "未取得额度", busy = "稍后再试", access = "无法读取登录状态"
+    case forbidden = "额度接口拒绝访问", renewal = "Kimi 续期失败", noHelper = "需在 Kimi Code 刷新"
 }
 
 struct Limit {

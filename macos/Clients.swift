@@ -28,16 +28,30 @@ enum Clients {
         if provider == .codex || provider == .agy {
             return try await Task.detached(priority: .utility) { try cli(provider) }.value
         }
+        if provider == .kimi {
+            return try await KimiQuota.query { token in
+                try await fetch(.kimi, URL(string:"https://api.kimi.com/coding/v1/usages")!, token)
+            }
+        }
         let (endpoint, token) = try credentials(provider, interactive: interactive)
+        return try await fetch(provider, endpoint, token)
+    }
+
+    private static func fetch(_ provider: Provider, _ endpoint: URL, _ token: String) async throws -> [Limit] {
         guard !token.isEmpty else { throw Issue.missing }
         var req = URLRequest(url: endpoint, timeoutInterval: 15)
         req.setValue("Bearer " + token, forHTTPHeaderField: "Authorization")
         req.setValue("application/json", forHTTPHeaderField: "Accept")
         if provider == .claude { req.setValue("oauth-2025-04-20", forHTTPHeaderField: "anthropic-beta") }
         let (data, reply) = try await session.data(for: req)
-        switch (reply as? HTTPURLResponse)?.statusCode {
+        return try response(provider, status:(reply as? HTTPURLResponse)?.statusCode, data:data)
+    }
+
+    static func response(_ provider: Provider, status: Int?, data: Data) throws -> [Limit] {
+        switch status {
         case 200: return try limits(provider, object(data))
-        case 401, 403: throw Issue.expired
+        case 401: throw Issue.expired
+        case 403: throw Issue.forbidden
         case 429: throw Issue.busy
         default: throw Issue.network
         }
@@ -92,10 +106,6 @@ enum Clients {
             let entry = records?.count == 1 ? records?.values.first as? JSON : auth
             guard let token = entry?["accessToken"] as? String else { throw Issue.missing }
             return (URL(string: "https://www.minimaxi.com/v1/api/openplatform/coding_plan/remains?business=Agent&device_platform=mcode")!, token)
-        case .kimi:
-            let auth = try file(".kimi-code/credentials/kimi-code.json") ?? file(".kimi/credentials/kimi-code.json")
-            guard let token = auth?["access_token"] as? String else { throw Issue.missing }
-            return (URL(string: "https://api.kimi.com/coding/v1/usages")!, token)
         case .claude:
             let auth = try (file(".claude/.credentials.json")?["claudeAiOauth"] as? JSON)
                 ?? keychain("Claude Code-credentials", nil, "claudeAiOauth")

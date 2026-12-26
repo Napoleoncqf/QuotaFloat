@@ -13,7 +13,7 @@ iconutil -c icns -o "$app/Contents/Resources/QuotaFloat.icns" "$work/QuotaFloat.
 
 for arch in arm64 x86_64; do
   xcrun swiftc -swift-version 5 -parse-as-library -O -target "$arch-apple-macosx13.0" \
-    Quota.swift Clients.swift Cursor.swift Panel.swift App.swift -o "$work/$arch"
+    Quota.swift Clients.swift KimiQuota.swift Cursor.swift Panel.swift App.swift -o "$work/$arch"
 done
 binary="$app/Contents/MacOS/QuotaFloat"
 xcrun lipo -create "$work/arm64" "$work/x86_64" -output "$binary"
@@ -21,7 +21,7 @@ xcrun lipo "$binary" -verify_arch arm64 x86_64
 file "$binary"
 
 if [[ ${1:-} == --test ]]; then
-  xcrun swiftc -swift-version 5 -parse-as-library Quota.swift Clients.swift Test.swift -o "$work/test"
+  xcrun swiftc -swift-version 5 -parse-as-library Quota.swift Clients.swift KimiQuota.swift Test.swift -o "$work/test"
   "$work/test"
   mkdir -p "$out/preview"
   (cd "$out/preview" && "$binary" --preview)

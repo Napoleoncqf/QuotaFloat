@@ -23,7 +23,7 @@ final class CursorSession: NSObject, WKNavigationDelegate, NSWindowDelegate {
             if interactive {
                 let dialog = NSWindow(contentRect: browser.bounds, styleMask: [.titled,.closable,.resizable], backing: .buffered, defer: false)
                 dialog.isReleasedWhenClosed = false
-                dialog.title = "连接 Cursor · 登录完成后自动返回"
+                dialog.title = "连接 Grok Build · 登录完成后自动返回"
                 dialog.contentView = browser
                 dialog.delegate = self
                 dialog.center()

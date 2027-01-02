@@ -103,6 +103,7 @@ private struct Badge: View {
             case .claude: Image(systemName: "sun.max.fill").foregroundStyle(.orange)
             }
         }.font(.system(size: 16, weight: .semibold)).frame(width: 20, height: 20)
+        .accessibilityLabel(provider.name)
     }
 }
 

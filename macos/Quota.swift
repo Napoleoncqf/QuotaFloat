@@ -5,7 +5,19 @@ typealias JSON = [String: Any]
 enum Provider: String, CaseIterable, Identifiable {
     case mini = "MiniMax", agy = "Antigravity", kimi = "Kimi", codex = "Codex", cursor = "Cursor", claude = "Claude"
     var id: String { rawValue }
-    var name: String { self == .agy ? "Antigravity · Gemini" : rawValue }
+    var name: String {
+        switch self {
+        case .agy: return "Antigravity · Gemini"
+        case .cursor: return "Grok Build"
+        default: return rawValue
+        }
+    }
+    var menuName: String { self == .cursor ? name : rawValue }
+    init?(persisted value: String) {
+        if let known = Provider(rawValue: value) { self = known; return }
+        if value == "cursor" || value == "Grok Build" { self = .cursor; return }
+        return nil
+    }
 }
 
 enum Issue: String, Error {

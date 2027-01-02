@@ -28,7 +28,7 @@
 - **Kimi Code 自动续期**。v1.1.1 起，当 `~/.kimi-code` 中的短期令牌已过期或额度接口返回 401 时，优先复用客户端刚更新的登录状态。若仍需续期，调用本机现有的 ai-team 单项额度检查，由 Kimi Code 的 `/usage` 处理续期，再读回新状态并请求额度。每轮最多尝试一次。403、限流和网络错误不会触发续期。
 - 续期需要 `~/.local/share/ai-team/venv/bin/python3`、`~/.agents/skills/ai-team/scripts/quota.py` 和已配置的 Kimi Code CLI。安装包不附带这些工具。缺少工具或仍在使用旧版 `~/.kimi` 时，可在 Kimi Code 里执行 `/usage` 再点刷新。如果客户端也提示登录，请在客户端重新授权。
 - Grok Build（原 Cursor 桌面端）使用独立的 WebKit 登录窗口，点「连接账户」后启用。登录仍打开 `cursor.com/dashboard`；若页面跳到 `grok.com/dashboard`，会在该站点读取额度。`cursor.com` 使用 `/api/usage-summary`，`grok.com` 优先使用 `/dashboard/api/usage-summary`。菜单中的停止查询会关闭自动刷新，保留网页登录状态。已保存的账户开关和 `cursor.connected` 偏好继续有效。
-- 偏好存放在当前用户的 UserDefaults 中。悬浮窗不保存令牌副本或额度历史。GitHub 构建测试只使用模拟数据。另已在 Mac 实机验证 MiniMax、Antigravity、Kimi Code 和 Codex 的额度查询。Grok Build 和 Claude 尚未验证登录后的读数。
+- 偏好存放在当前用户的 UserDefaults 中。悬浮窗不保存令牌副本或额度历史。GitHub 构建测试只使用模拟数据。另已在 Mac 实机验证 MiniMax、Antigravity、Kimi Code、Codex 和 Grok Build 的额度查询。Claude 尚未验证登录后的读数。
 
 ### 从源码构建 Mac 版
 

@@ -20,6 +20,46 @@ enum Provider: String, CaseIterable, Identifiable {
     }
 }
 
+func dashboardURL(_ url: URL?) -> Bool {
+    guard let url, url.scheme?.lowercased() == "https",
+          let host = url.host?.lowercased(), host == "cursor.com" || host == "grok.com" else { return false }
+    return url.path == "/dashboard" || url.path.hasPrefix("/dashboard/")
+}
+
+func dashboardRoots(_ host: String?) -> [String] {
+    host?.lowercased() == "grok.com" ? ["/dashboard/api", "/api"] : ["/api"]
+}
+
+func dashboardScript(_ url: URL) -> String {
+    let roots = dashboardRoots(url.host).map { "'\($0)'" }.joined(separator: ",")
+    return """
+    if (location.origin !== 'https://cursor.com' && location.origin !== 'https://grok.com') return null;
+    if (location.pathname !== '/dashboard' && !location.pathname.startsWith('/dashboard/')) return null;
+    const roots = [\(roots)];
+    async function read(path, init) {
+        try {
+            const response = await fetch(path, init);
+            return response.ok ? await response.json() : null;
+        } catch { return null; }
+    }
+    for (const root of roots) {
+        const summary = await read(root + '/usage-summary', {redirect:'error'});
+        if (!summary) continue;
+        const {billingCycleEnd, individualUsage, membershipType} = summary;
+        const plan = individualUsage?.plan;
+        if (!plan?.totalPercentUsed || membershipType?.startsWith('unified_')) {
+            const period = await read(root + '/dashboard/get-current-period-usage',
+                {method:'POST',headers:{'Content-Type':'application/json'},body:'{}',redirect:'error'});
+            if (period?.planUsage && period.billingCycleEnd)
+                return {billingCycleEnd:period.billingCycleEnd,individualUsage:{plan:period.planUsage}};
+        }
+        if (billingCycleEnd || plan || individualUsage?.overall)
+            return {billingCycleEnd,individualUsage:{plan,overall:individualUsage?.overall}};
+    }
+    return null;
+    """
+}
+
 enum Issue: String, Error {
     case missing = "未登录", expired = "需要重新登录", connect = "连接账户", keychain = "授权钥匙串"
     case cli = "未找到 CLI", command = "请检查 CLI 登录", network = "连接失败", timeout = "查询超时"

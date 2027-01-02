@@ -60,7 +60,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
         model.pinned = !prefs.bool(forKey:"unpinned")
         let interval = prefs.integer(forKey:"interval")
         if [2,5,15,30].contains(interval) { model.interval = interval }
-        model.hidden = Set((prefs.stringArray(forKey:"hidden") ?? []).compactMap(Provider.init(rawValue:)))
+        model.hidden = Set((prefs.stringArray(forKey:"hidden") ?? []).compactMap(Provider.init(persisted:)))
         if model.visible.isEmpty { model.hidden = [] }
         panel = NSPanel(contentRect:NSRect(origin:.zero,size:model.size), styleMask:[.borderless,.nonactivatingPanel],backing:.buffered,defer:false)
         panel.isOpaque = false
@@ -153,12 +153,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
         menu.addItem(withTitle:"自动刷新",action:nil,keyEquivalent:"").submenu = intervals
         let accounts = NSMenu()
         for p in Provider.allCases {
-            let item = add(p.rawValue,#selector(changeProvider(_:)),checked:!model.hidden.contains(p),to:accounts)
+            let item = add(p.menuName,#selector(changeProvider(_:)),checked:!model.hidden.contains(p),to:accounts)
             item.representedObject = p
         }
         menu.addItem(withTitle:"显示账户",action:nil,keyEquivalent:"").submenu = accounts
         _ = add("登录时启动",#selector(toggleStartup),checked:SMAppService.mainApp.status == .enabled)
-        if prefs.bool(forKey:"cursor.connected") { _ = add("停止自动查询 Cursor",#selector(stopCursor)) }
+        if prefs.bool(forKey:"cursor.connected") { _ = add("停止自动查询 Grok Build",#selector(stopCursor)) }
         menu.addItem(.separator())
         _ = add("退出 QuotaFloat",#selector(quit))
         return menu

@@ -13,6 +13,33 @@ struct Tests {
         try check(.codex, #"{"result":{"rateLimits":{"primary":{"windowDurationMins":300,"usedPercent":99.9},"secondary":{"windowDurationMins":10080,"usedPercent":10}}}}"#, ["<1%","90%"])
         try check(.cursor, #"{"individualUsage":{"plan":{"totalPercentUsed":0,"autoPercentUsed":35}}}"#, ["65%","100%"])
         try check(.claude, #"{"seven_day":{"utilization":100}}"#, ["0%"])
+        precondition(Provider.cursor.rawValue == "Cursor" && Provider.cursor.id == "Cursor")
+        precondition(Provider.cursor.name == "Grok Build" && Provider.cursor.menuName == "Grok Build")
+        precondition(Provider(persisted: "Cursor") == .cursor && Provider(persisted: "cursor") == .cursor)
+        precondition(Provider(persisted: "Grok Build") == .cursor)
+        precondition(Provider.mini.name == "MiniMax" && Provider.agy.name == "Antigravity · Gemini")
+        precondition(Provider.agy.menuName == "Antigravity" && Provider.kimi.menuName == "Kimi")
+        precondition(Provider.codex.menuName == "Codex" && Provider.claude.menuName == "Claude")
+        precondition(Provider.allCases.map(\.rawValue) == ["MiniMax","Antigravity","Kimi","Codex","Cursor","Claude"])
+        precondition(Provider(persisted: "Claude") == .claude && Provider(persisted: "Nope") == nil)
+        for value in ["https://cursor.com/dashboard", "https://cursor.com/dashboard/", "https://cursor.com/dashboard/usage",
+                      "https://grok.com/dashboard", "https://grok.com/dashboard/", "https://grok.com/dashboard/usage?tab=1"] {
+            precondition(dashboardURL(URL(string: value)), value)
+        }
+        for value in ["https://cursor.com/login", "https://grok.com/", "https://www.cursor.com/dashboard",
+                      "http://cursor.com/dashboard", "https://cursor.com/dashboardx", "https://example.com/dashboard"] {
+            precondition(!dashboardURL(URL(string: value)), value)
+        }
+        precondition(!dashboardURL(nil))
+        precondition(dashboardRoots("cursor.com") == ["/api"] && dashboardRoots("CURSOR.COM") == ["/api"])
+        precondition(dashboardRoots("grok.com") == ["/dashboard/api", "/api"])
+        let cursorScript = dashboardScript(URL(string: "https://cursor.com/dashboard")!)
+        let grokScript = dashboardScript(URL(string: "https://grok.com/dashboard/usage")!)
+        precondition(cursorScript.contains("'/api'") && !cursorScript.contains("/dashboard/api"))
+        precondition(grokScript.contains("'/dashboard/api'") && grokScript.contains("'/api'"))
+        precondition(cursorScript.contains("https://cursor.com") && cursorScript.contains("https://grok.com"))
+        precondition(grokScript.contains("/usage-summary") && grokScript.contains("/dashboard/get-current-period-usage"))
+        try check(.cursor, #"{"billingCycleEnd":"2030-01-01T00:00:00.000Z","individualUsage":{"plan":{"totalPercentUsed":24}}}"#, ["76%"])
         precondition(date("2030-01-01T00:00:00.000Z") == date(1893456000000))
         precondition(date(1893456000) == date(1893456000000))
         for provider in Provider.allCases {
